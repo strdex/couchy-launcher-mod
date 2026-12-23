@@ -26,6 +26,9 @@
 
     <!-- Status bar -->
     <string name="cd_live_tv">DTV</string>
+    <string name="cd_inputs">Inputs</string>
+    <string name="inputs_title">Input Source</string>
+    <string name="inputs_system_picker">TV Source Menu</string>
     <string name="cd_edit">Edit</string>
     <string name="cd_edit_done">Done</string>
     <string name="edit_mode_banner">Edit mode · Press OK on an app · Back to exit</string>

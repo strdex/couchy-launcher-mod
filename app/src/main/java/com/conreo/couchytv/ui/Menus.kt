@@ -43,6 +43,7 @@ fun AppContextMenu(
     app: AppEntry,
     isHidden: Boolean,
     onDismiss: () -> Unit,
+    waitForRelease: Boolean = true,
     onOpen: () -> Unit,
     onMove: () -> Unit,
     onToggleHide: () -> Unit, isLocked: Boolean = false, onToggleLock: () -> Unit = {},
@@ -59,19 +60,20 @@ fun AppContextMenu(
         MenuEntry(stringResource(R.string.menu_close), AppIcons.Stop, onClose),
         MenuEntry(stringResource(R.string.menu_uninstall), AppIcons.Delete, onUninstall),
     )
-    MenuDialog(title = app.label, entries = entries, onDismiss = onDismiss)
+    MenuDialog(title = app.label, entries = entries, onDismiss = onDismiss, waitForRelease = waitForRelease)
 }
 
 @Composable
-private fun MenuDialog(
+fun MenuDialog(
     title: String,
     entries: List<MenuEntry>,
     onDismiss: () -> Unit,
+    waitForRelease: Boolean = true,
 ) {
     // The menu opens while the OK button is still physically HELD (long-press).
     // Ignore every OK event — held repeats AND the final release — until the
     // button has been fully released once. Only a fresh press activates items.
-    var released by remember { mutableStateOf(false) }
+    var released by remember { mutableStateOf(!waitForRelease) }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(16.dp),

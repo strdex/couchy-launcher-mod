@@ -2,9 +2,19 @@ package com.conreo.couchytv
 
 import android.content.Context
 import android.content.Intent
+import android.media.tv.TvContract
+import android.media.tv.TvInputInfo
+import android.media.tv.TvInputManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+
+data class TvInputOption(
+    val id: String,
+    val label: String,
+    val isHdmi: Boolean,
+)
 
 object Actions {
 
@@ -73,6 +83,57 @@ object Actions {
             },
             // 3. Standard Android TV Live Channels
             Intent(Intent.ACTION_VIEW, Uri.parse("content://android.media.tv/channel")).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        for (intent in attempts) {
+            if (runCatching { context.startActivity(intent) }.isSuccess) return
+        }
+        toast(context, context.getString(R.string.toast_cannot_open))
+    }
+
+    /** Lists hardware passthrough inputs (HDMI 1/2/3, AV, etc.) reported by Android TV's TvInputManager. */
+    fun getHardwareInputs(context: Context): List<TvInputOption> = runCatching {
+        val tim = context.getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager ?: return emptyList()
+        tim.tvInputList
+            .filter { it.isPassthroughInput }
+            .map { info ->
+                val custom = if (Build.VERSION.SDK_INT >= 24) info.loadCustomLabel(context)?.toString() else null
+                val raw = custom?.takeIf { it.isNotBlank() }
+                    ?: info.loadLabel(context)?.toString()?.takeIf { it.isNotBlank() }
+                    ?: info.id.substringAfterLast('/')
+                TvInputOption(
+                    id = info.id,
+                    label = raw,
+                    isHdmi = info.type == TvInputInfo.TYPE_HDMI || raw.contains("HDMI", ignoreCase = true),
+                )
+            }
+            .sortedWith(compareByDescending<TvInputOption> { it.isHdmi }.thenBy { it.label })
+    }.getOrDefault(emptyList())
+
+    /** Opens a specific hardware passthrough input (e.g. HDMI 1, HDMI 2, AV). */
+    fun openTvInput(context: Context, inputId: String) {
+        val uri = runCatching { TvContract.buildChannelUriForPassthroughInput(inputId) }.getOrNull()
+        if (uri != null) {
+            val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            if (runCatching { context.startActivity(intent) }.isSuccess) return
+        }
+        openInputSourcePicker(context)
+    }
+
+    /** Opens the TV's native Input Source switcher (CVTE / Dijitsu). */
+    fun openInputSourcePicker(context: Context) {
+        val attempts = listOf(
+            Intent(Intent.ACTION_VIEW, Uri.parse("alliance://start_signal")).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+            Intent("com.cvte.intent.SHOW_INPUT").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+            Intent().apply {
+                setClassName("com.cvte.tv.globalui", "com.cvte.tv.globalui.InputSourceActivity")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             },
         )

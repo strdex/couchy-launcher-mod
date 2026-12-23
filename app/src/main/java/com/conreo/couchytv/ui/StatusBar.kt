@@ -37,6 +37,7 @@ fun StatusBar(
     glass: Boolean,
     editMode: Boolean = false,
     onLiveTvClick: () -> Unit,
+    onInputsClick: () -> Unit,
     onEditToggle: () -> Unit,
     onVpnClick: () -> Unit,
     onNetworkClick: () -> Unit,
@@ -98,6 +99,11 @@ fun StatusBar(
                 icon = AppIcons.Tv,
                 label = stringResource(R.string.cd_live_tv),
                 onClick = onLiveTvClick,
+            )
+            StatusPill(
+                icon = AppIcons.Input,
+                label = stringResource(R.string.cd_inputs),
+                onClick = onInputsClick,
             )
             StatusPill(
                 icon = if (editMode) AppIcons.Check else AppIcons.Pencil,

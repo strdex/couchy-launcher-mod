@@ -810,10 +810,55 @@ private fun LauncherSettingsSubscreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var langScreen by remember { mutableStateOf(false) }
+    var pinFlow by remember { mutableStateOf<Pair<String, (String) -> Boolean>?>(null) }
 
     if (langScreen) {
         LanguageScreen(config = config, store = store, onBack = { langScreen = false })
         return
+    }
+
+    pinFlow?.let { (title, check) ->
+        androidx.compose.runtime.key(title) {
+            PinDialog(
+                title = title,
+                onDismiss = { pinFlow = null },
+                onSubmit = { pin -> check(pin) },
+            )
+        }
+    }
+
+    fun startSetOrChangePin() {
+        if (config.pinHash.isEmpty()) {
+            pinFlow = "Yeni PIN belirleyin" to { newPin ->
+                scope.launch { store.update { it.copy(pinHash = hashPin(newPin)) } }
+                Actions.toast(context, "PIN kaydedildi")
+                pinFlow = null
+                true
+            }
+        } else {
+            pinFlow = "Mevcut PIN girin" to { oldPin ->
+                if (hashPin(oldPin) == config.pinHash) {
+                    pinFlow = "Yeni PIN belirleyin" to { newPin ->
+                        scope.launch { store.update { it.copy(pinHash = hashPin(newPin)) } }
+                        Actions.toast(context, "PIN güncellendi")
+                        pinFlow = null
+                        true
+                    }
+                    true
+                } else false
+            }
+        }
+    }
+
+    fun startClearPin() {
+        pinFlow = "Mevcut PIN girin" to { oldPin ->
+            if (hashPin(oldPin) == config.pinHash) {
+                scope.launch { store.update { it.copy(pinHash = "", locked = emptySet()) } }
+                Actions.toast(context, "PIN ve uygulama kilitleri kaldırıldı")
+                pinFlow = null
+                true
+            } else false
+        }
     }
 
     fun saveConfig() {
@@ -880,6 +925,27 @@ private fun LauncherSettingsSubscreen(
             leadingContent = { Icon(AppIcons.Bolt, contentDescription = null) },
             trailingContent = { CheckMark(checked = isServiceActive) },
         )
+        SettingsItem(
+            selected = false,
+            onClick = { startSetOrChangePin() },
+            headlineContent = { Text(if (config.pinHash.isEmpty()) "Ebeveyn PIN Belirle" else "Ebeveyn PIN Değiştir") },
+            supportingContent = {
+                Text(
+                    if (config.pinHash.isEmpty()) "Uygulama kilitleme için 4 haneli PIN oluştur"
+                    else "Mevcut PIN'i doğrulayıp yeni 4 haneli PIN belirle"
+                )
+            },
+            leadingContent = { Icon(AppIcons.Lock, contentDescription = null) },
+        )
+        if (config.pinHash.isNotEmpty()) {
+            SettingsItem(
+                selected = false,
+                onClick = { startClearPin() },
+                headlineContent = { Text("PIN'i Kaldır") },
+                supportingContent = { Text("Ebeveyn PIN'ini ve tüm uygulama kilitlerini temizle") },
+                leadingContent = { Icon(AppIcons.Delete, contentDescription = null) },
+            )
+        }
         SettingsItem(
             selected = false,
             onClick = { langScreen = true },

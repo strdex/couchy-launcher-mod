@@ -355,6 +355,7 @@ fun LauncherApp(rescanTick: Int) {
     var menuFor by remember { mutableStateOf<AppEntry?>(null) }
     var movePkg by remember { mutableStateOf<String?>(null) }
     var editMode by remember { mutableStateOf(false) }
+    var showInputs by remember { mutableStateOf(false) }
     // PIN lock: pending action waiting for the correct PIN
     var pinPrompt by remember { mutableStateOf<Pair<String, (String) -> Boolean>?>(null) }
     val requestLaunch: (String) -> Unit = { pkg ->
@@ -785,6 +786,7 @@ fun LauncherApp(rescanTick: Int) {
                         glass = config.statusBarGlass,
                         editMode = editMode,
                         onLiveTvClick = { Actions.openLiveTv(context) },
+                        onInputsClick = { showInputs = true },
                         onEditToggle = { editMode = !editMode },
                         onVpnClick = {
                             if (config.vpnApp.isNotEmpty()) Actions.launchApp(context, config.vpnApp)
@@ -960,6 +962,31 @@ fun LauncherApp(rescanTick: Int) {
             }
 
             // ----- dialogs -----
+            if (showInputs) {
+                val hwInputs = remember { Actions.getHardwareInputs(context) }
+                val entries = buildList {
+                    add(MenuEntry(stringResource(R.string.cd_live_tv), AppIcons.Tv) {
+                        showInputs = false
+                        Actions.openLiveTv(context)
+                    })
+                    for (inp in hwInputs) {
+                        add(MenuEntry(inp.label, AppIcons.Input) {
+                            showInputs = false
+                            Actions.openTvInput(context, inp.id)
+                        })
+                    }
+                    add(MenuEntry(stringResource(R.string.inputs_system_picker), AppIcons.Display) {
+                        showInputs = false
+                        Actions.openInputSourcePicker(context)
+                    })
+                }
+                MenuDialog(
+                    title = stringResource(R.string.inputs_title),
+                    entries = entries,
+                    onDismiss = { showInputs = false },
+                    waitForRelease = false,
+                )
+            }
             menuFor?.let { app ->
                 AppContextMenu(
                     app = app,
