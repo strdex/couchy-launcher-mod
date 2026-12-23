@@ -89,22 +89,12 @@ fun StatusBar(
             Spacer(Modifier.width(1.dp))
         }
 
-        // ----- Sag Kose: DTV, VPN, Ag, Ayarlar, Tarih, Saat -----
+        // ----- Sag Kose: Duzenle, VPN, Ag, Ayarlar, Tarih, Saat -----
         Row(
             modifier = cluster,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            StatusPill(
-                icon = AppIcons.Tv,
-                label = stringResource(R.string.cd_live_tv),
-                onClick = onLiveTvClick,
-            )
-            StatusPill(
-                icon = AppIcons.Input,
-                label = stringResource(R.string.cd_inputs),
-                onClick = onInputsClick,
-            )
             StatusPill(
                 icon = if (editMode) AppIcons.Check else AppIcons.Pencil,
                 label = stringResource(if (editMode) R.string.cd_edit_done else R.string.cd_edit),
