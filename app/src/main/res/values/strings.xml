@@ -59,6 +59,9 @@
     <string name="group_system">System</string>
     <string name="item_app">Apps</string>
     <string name="item_app_sub">Launch any app, open its info page</string>
+    <string name="item_edit_mode">Edit home screen</string>
+    <string name="item_edit_mode_sub">Press OK on any app to move, hide, or lock</string>
+    <string name="item_edit_mode_exit_sub">Edit mode is active · Tap to finish</string>
     <string name="item_launcher_settings">Launcher settings</string>
     <string name="item_launcher_settings_sub">Language, save and restore your setup</string>
     <string name="item_android_settings">Android settings</string>

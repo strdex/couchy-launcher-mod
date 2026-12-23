@@ -784,10 +784,8 @@ fun LauncherApp(rescanTick: Int) {
                         cityName = config.weatherCity,
                         showVpn = config.showVpnButton,
                         glass = config.statusBarGlass,
-                        editMode = editMode,
                         onLiveTvClick = { Actions.openLiveTv(context) },
                         onInputsClick = { showInputs = true },
-                        onEditToggle = { editMode = !editMode },
                         onVpnClick = {
                             if (config.vpnApp.isNotEmpty()) Actions.launchApp(context, config.vpnApp)
                             else Actions.openVpnSettings(context)
@@ -1047,6 +1045,11 @@ fun LauncherApp(rescanTick: Int) {
                     config = config,
                     apps = apps,
                     store = store,
+                    editMode = editMode,
+                    onToggleEditMode = {
+                        editMode = !editMode
+                        showSettings = false
+                    },
                     onDismiss = { showSettings = false },
                     onWallpaperChanged = { wallpaperVersion++ },
                     // Runs on LauncherApp's scope, which survives the dialog

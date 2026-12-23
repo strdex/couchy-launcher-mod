@@ -51,6 +51,9 @@
     <string name="group_system">Sistem</string>
     <string name="item_app">Uygulamalar</string>
     <string name="item_app_sub">Herhangi bir uygulamayı başlat, bilgi sayfasını aç</string>
+    <string name="item_edit_mode">Ana ekranı düzenle</string>
+    <string name="item_edit_mode_sub">Taşıma, gizleme veya kilitleme için düzenleme modunu aç</string>
+    <string name="item_edit_mode_exit_sub">Düzenleme modu açık · Bitirmek için seçin</string>
     <string name="item_launcher_settings">Başlatıcı Ayarları</string>
     <string name="item_launcher_settings_sub">Dil, yapılandırmayı kaydet ve geri yükle</string>
     <string name="item_save_config">Yapılandırmayı kaydet</string>

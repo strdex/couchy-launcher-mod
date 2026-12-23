@@ -105,6 +105,8 @@ fun SettingsSheet(
     config: LauncherConfig,
     apps: List<AppEntry>,
     store: ConfigStore,
+    editMode: Boolean = false,
+    onToggleEditMode: () -> Unit = {},
     onDismiss: () -> Unit,
     onWallpaperChanged: () -> Unit,
     onRerunWizard: () -> Unit,
@@ -208,6 +210,8 @@ fun SettingsSheet(
                 ) { target ->
                 when (target) {
                     SettingsScreen.Main -> MainScreen(
+                        editMode = editMode,
+                        onToggleEditMode = onToggleEditMode,
                         onWallpaper = { screen = SettingsScreen.Wallpaper },
                         onDisplay = { screen = SettingsScreen.Display },
                         onStatusBar = { screen = SettingsScreen.StatusBar },
@@ -338,6 +342,8 @@ fun SettingsSheet(
 
 @Composable
 private fun MainScreen(
+    editMode: Boolean,
+    onToggleEditMode: () -> Unit,
     onWallpaper: () -> Unit,
     onDisplay: () -> Unit,
     onStatusBar: () -> Unit,
@@ -361,11 +367,20 @@ private fun MainScreen(
         // ---- Content: what shows on the home screen ----
         SectionLabel(stringResource(R.string.group_content))
         SettingsItem(
+            selected = false, onClick = onToggleEditMode,
+            headlineContent = { Text(stringResource(R.string.item_edit_mode)) },
+            supportingContent = {
+                Text(stringResource(if (editMode) R.string.item_edit_mode_exit_sub else R.string.item_edit_mode_sub))
+            },
+            leadingContent = { Icon(AppIcons.Pencil, contentDescription = null) },
+            trailingContent = { CheckMark(checked = editMode) },
+            modifier = Modifier.focusRequester(f),
+        )
+        SettingsItem(
             selected = false, onClick = onApps,
             headlineContent = { Text(stringResource(R.string.item_app)) },
             supportingContent = { Text(stringResource(R.string.item_app_sub)) },
             leadingContent = { Icon(AppIcons.Apps, contentDescription = null) },
-            modifier = Modifier.focusRequester(f),
         )
         SettingsItem(
             selected = false, onClick = onCategories,
