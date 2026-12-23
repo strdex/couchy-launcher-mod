@@ -35,10 +35,8 @@ fun StatusBar(
     cityName: String = "",
     showVpn: Boolean,
     glass: Boolean,
-    editMode: Boolean = false,
     onLiveTvClick: () -> Unit,
     onInputsClick: () -> Unit,
-    onEditToggle: () -> Unit,
     onVpnClick: () -> Unit,
     onNetworkClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -89,18 +87,12 @@ fun StatusBar(
             Spacer(Modifier.width(1.dp))
         }
 
-        // ----- Sag Kose: Duzenle, VPN, Ag, Ayarlar, Tarih, Saat -----
+        // ----- Sag Kose: VPN, Ag, Ayarlar, Tarih, Saat -----
         Row(
             modifier = cluster,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            StatusPill(
-                icon = if (editMode) AppIcons.Check else AppIcons.Pencil,
-                label = stringResource(if (editMode) R.string.cd_edit_done else R.string.cd_edit),
-                highlighted = editMode,
-                onClick = onEditToggle,
-            )
             if (showVpn) {
                 StatusIcon(
                     icon = AppIcons.Vpn,
@@ -139,45 +131,6 @@ fun StatusBar(
                 style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                 color = Color.White,
                 modifier = Modifier.padding(start = 10.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatusPill(
-    icon: ImageVector,
-    label: String,
-    highlighted: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val accent = MaterialTheme.colorScheme.primary
-    Surface(
-        onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(CircleShape),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (highlighted) accent.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.12f),
-            focusedContainerColor = if (highlighted) accent else Color.White.copy(alpha = 0.28f),
-            contentColor = Color.White,
-            focusedContentColor = Color.White,
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.12f),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = Color.White.copy(alpha = 0.95f),
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White.copy(alpha = 0.95f),
             )
         }
     }
